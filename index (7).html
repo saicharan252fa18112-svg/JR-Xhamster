@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JR X HAMSTER — Video Intake</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0B0D10;
+    --panel:#14171C;
+    --panel-2:#1B1F26;
+    --line: #262B33;
+    --text:#F2F3F4;
+    --muted:#8A9099;
+    --signal:#E4483A;
+    --signal-dim: rgba(228,72,58,0.15);
+    --teal:#3DD6C4;
+    --radius: 10px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Inter', sans-serif;
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{ background: var(--signal-dim); color:var(--text); }
+
+  .wrap{
+    max-width:1100px;
+    margin:0 auto;
+    padding: 48px 24px 96px;
+  }
+
+  /* ---------- Header ---------- */
+  header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:44px;
+    gap:16px;
+    flex-wrap:wrap;
+  }
+  .brand{
+    display:flex;
+    align-items:center;
+    gap:12px;
+  }
+  .brand-mark{
+    width:34px;height:34px;
+    border-radius:8px;
+    background:var(--signal);
+    position:relative;
+    flex-shrink:0;
+  }
+  .brand-mark::after{
+    content:"";
+    position:absolute;
+    top:50%;left:50%;
+    width:0;height:0;
+    transform:translate(-45%,-50%);
+    border-style:solid;
+    border-width:6px 0 6px 10px;
+    border-color:transparent transparent transparent #0B0D10;
+  }
+  .brand-name{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:700;
+    font-size:19px;
+    letter-spacing:-0.01em;
+  }
+  .brand-sub{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    color:var(--muted);
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+  }
+  .tally{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    color:var(--muted);
+    letter-spacing:0.04em;
+  }
+  .tally-dot{
+    width:8px;height:8px;border-radius:50%;
+    background:var(--line);
+  }
+  .tally-dot.live{
+    background:var(--signal);
+    box-shadow:0 0 0 3px var(--signal-dim);
+  }
+
+  /* ---------- Hero / Dropzone ---------- */
+  .hero-label{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    color:var(--signal);
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    margin:0 0 10px 2px;
+  }
+  h1{
+    font-family:'Space Grotesk', sans-serif;
+    font-size:clamp(28px, 4vw, 40px);
+    font-weight:600;
+    letter-spacing:-0.02em;
+    line-height:1.15;
+    margin:0 0 28px;
+    max-width:640px;
+  }
+
+  .dropzone{
+    position:relative;
+    border-radius:16px;
+    background:var(--panel);
+    padding:56px 24px;
+    text-align:center;
+    cursor:pointer;
+    transition:background .2s ease, transform .15s ease;
+    outline:none;
+  }
+  .dropzone:focus-visible{
+    box-shadow:0 0 0 2px var(--signal);
+  }
+  .dropzone.drag{
+    background:var(--panel-2);
+  }
+  .dropzone.drag .corner{ border-color: var(--signal); }
+
+  .corner{
+    position:absolute;
+    width:26px;height:26px;
+    border:2px solid var(--line);
+    transition:border-color .2s ease;
+  }
+  .corner.tl{ top:14px; left:14px; border-right:none; border-bottom:none; border-top-left-radius:6px; }
+  .corner.tr{ top:14px; right:14px; border-left:none; border-bottom:none; border-top-right-radius:6px; }
+  .corner.bl{ bottom:14px; left:14px; border-right:none; border-top:none; border-bottom-left-radius:6px; }
+  .corner.br{ bottom:14px; right:14px; border-left:none; border-top:none; border-bottom-right-radius:6px; }
+
+  .dz-icon{
+    width:48px;height:48px;
+    margin:0 auto 18px;
+    border-radius:50%;
+    background:var(--signal-dim);
+    display:flex;align-items:center;justify-content:center;
+  }
+  .dz-icon svg{ width:20px; height:20px; }
+  .dz-title{
+    font-family:'Space Grotesk', sans-serif;
+    font-size:18px;
+    font-weight:600;
+    margin:0 0 6px;
+  }
+  .dz-sub{
+    font-size:13px;
+    color:var(--muted);
+    margin:0;
+  }
+  .dz-sub .browse{
+    color:var(--teal);
+    text-decoration:underline;
+    text-underline-offset:2px;
+  }
+
+  .queue{
+    margin-top:14px;
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+  }
+  .queue-item{
+    background:var(--panel-2);
+    border-radius:8px;
+    padding:12px 14px;
+    display:flex;
+    align-items:center;
+    gap:12px;
+    text-align:left;
+  }
+  .queue-name{
+    font-size:13px;
+    flex:1;
+    min-width:0;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+  }
+  .queue-bar-track{
+    width:120px;
+    height:4px;
+    background:var(--line);
+    border-radius:2px;
+    overflow:hidden;
+    flex-shrink:0;
+  }
+  .queue-bar-fill{
+    height:100%;
+    background:var(--teal);
+    width:0%;
+    transition:width .15s linear;
+  }
+  .queue-pct{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    color:var(--muted);
+    width:34px;
+    text-align:right;
+    flex-shrink:0;
+  }
+
+  /* ---------- Library ---------- */
+  .lib-header{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    margin:56px 0 18px;
+  }
+  .lib-title{
+    font-family:'Space Grotesk', sans-serif;
+    font-size:20px;
+    font-weight:600;
+  }
+  .lib-count{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    color:var(--muted);
+  }
+
+  .empty{
+    border:1px dashed var(--line);
+    border-radius:12px;
+    padding:40px 20px;
+    text-align:center;
+    color:var(--muted);
+    font-size:14px;
+  }
+
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(220px, 1fr));
+    gap:18px;
+  }
+  .card{
+    background:var(--panel);
+    border-radius:12px;
+    overflow:hidden;
+    cursor:pointer;
+    transition:transform .15s ease, box-shadow .15s ease;
+    position:relative;
+  }
+  .card:hover{
+    transform:translateY(-2px);
+    box-shadow:0 8px 24px rgba(0,0,0,0.35);
+  }
+  .card-thumb{
+    width:100%;
+    aspect-ratio:16/9;
+    background:#000 center/cover no-repeat;
+    position:relative;
+    display:flex;
+    align-items:flex-end;
+    justify-content:flex-end;
+  }
+  .card-thumb::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:linear-gradient(to top, rgba(0,0,0,0.55), transparent 45%);
+  }
+  .duration-badge{
+    position:relative;
+    z-index:1;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    background:rgba(0,0,0,0.65);
+    padding:3px 6px;
+    border-radius:5px;
+    margin:8px;
+    letter-spacing:0.02em;
+  }
+  .play-badge{
+    position:absolute;
+    top:50%;left:50%;
+    transform:translate(-50%,-50%);
+    width:40px;height:40px;
+    border-radius:50%;
+    background:rgba(11,13,16,0.55);
+    display:flex;align-items:center;justify-content:center;
+    opacity:0;
+    transition:opacity .15s ease;
+  }
+  .card:hover .play-badge{ opacity:1; }
+  .play-badge svg{ width:14px; height:14px; }
+
+  .card-body{
+    padding:12px 14px 14px;
+  }
+  .card-name{
+    font-size:13.5px;
+    font-weight:500;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    margin-bottom:4px;
+  }
+  .card-meta{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    color:var(--muted);
+    display:flex;
+    justify-content:space-between;
+  }
+  .card-remove{
+    position:absolute;
+    top:8px; right:8px;
+    width:26px;height:26px;
+    border-radius:50%;
+    border:none;
+    background:rgba(11,13,16,0.65);
+    color:var(--text);
+    cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+    opacity:0;
+    transition:opacity .15s ease, background .15s ease;
+    z-index:2;
+  }
+  .card:hover .card-remove{ opacity:1; }
+  .card-remove:hover{ background:var(--signal); }
+
+  /* ---------- Modal player ---------- */
+  .modal-overlay{
+    position:fixed; inset:0;
+    background:rgba(0,0,0,0.75);
+    display:none;
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+    z-index:50;
+  }
+  .modal-overlay.open{ display:flex; }
+  .modal{
+    background:var(--panel);
+    border-radius:14px;
+    max-width:820px;
+    width:100%;
+    overflow:hidden;
+  }
+  .modal video{
+    width:100%;
+    display:block;
+    background:#000;
+    max-height:60vh;
+  }
+  .modal-info{
+    padding:16px 20px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+  }
+  .modal-name{ font-size:14px; font-weight:500; }
+  .modal-close{
+    background:var(--panel-2);
+    border:none;
+    color:var(--text);
+    border-radius:7px;
+    padding:8px 14px;
+    font-family:'Inter', sans-serif;
+    font-size:13px;
+    cursor:pointer;
+  }
+  .modal-close:hover{ background:var(--line); }
+
+  input[type=file]{ display:none; }
+
+  footer{
+    margin-top:64px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    color:var(--muted);
+    text-align:center;
+    letter-spacing:0.04em;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ transition:none !important; animation:none !important; }
+  }
+
+  /* ---------- Animation ---------- */
+  @keyframes fadeSlideUp{
+    from{ opacity:0; transform:translateY(16px); }
+    to{ opacity:1; transform:translateY(0); }
+  }
+  @keyframes scaleIn{
+    from{ opacity:0; transform:scale(0.94); }
+    to{ opacity:1; transform:scale(1); }
+  }
+  @keyframes pulseRing{
+    0%,100%{ box-shadow:0 0 0 3px var(--signal-dim); }
+    50%{ box-shadow:0 0 0 6px rgba(228,72,58,0.08); }
+  }
+  @keyframes cornerDraw{
+    from{ opacity:0; }
+    to{ opacity:1; }
+  }
+  @keyframes shimmer{
+    0%{ background-position:-120px 0; }
+    100%{ background-position:120px 0; }
+  }
+  @keyframes spin{
+    to{ transform:rotate(360deg); }
+  }
+  @keyframes modalIn{
+    from{ opacity:0; transform:translateY(12px) scale(0.97); }
+    to{ opacity:1; transform:translateY(0) scale(1); }
+  }
+  @keyframes overlayIn{
+    from{ opacity:0; }
+    to{ opacity:1; }
+  }
+
+  .anim-in{
+    opacity:0;
+    animation:fadeSlideUp .6s cubic-bezier(.22,.61,.36,1) forwards;
+  }
+  .brand-mark{ animation:scaleIn .5s cubic-bezier(.34,1.56,.64,1) both; }
+  .tally-dot.live{ animation:pulseRing 2.2s ease-in-out infinite; }
+  .corner{ animation:cornerDraw .5s ease both; }
+  .corner.tl{ animation-delay:.05s; }
+  .corner.tr{ animation-delay:.1s; }
+  .corner.bl{ animation-delay:.15s; }
+  .corner.br{ animation-delay:.2s; }
+
+  .dz-icon svg{ transition:transform .35s cubic-bezier(.34,1.56,.64,1); }
+  .dropzone:hover .dz-icon svg{ transform:translateY(-3px); }
+  .dropzone.drag .dz-icon{ animation:pulseRing 1s ease-in-out infinite; }
+  .dropzone.drag .dz-icon svg{ animation:bounce .6s ease infinite alternate; }
+  @keyframes bounce{
+    from{ transform:translateY(0); }
+    to{ transform:translateY(-5px); }
+  }
+
+  .queue-item{
+    animation:fadeSlideUp .3s ease both;
+  }
+  .queue-bar-fill{
+    background-image:linear-gradient(90deg, var(--teal) 0%, #7CF0E3 50%, var(--teal) 100%);
+    background-size:200px 100%;
+    animation:shimmer 1s linear infinite;
+  }
+
+  .card{
+    animation:fadeSlideUp .45s cubic-bezier(.22,.61,.36,1) both;
+  }
+  .card-thumb{ transition:transform .35s ease; }
+  .card:hover .card-thumb{ transform:scale(1.035); }
+  .card-thumb{ overflow:hidden; }
+  .play-badge{ transform:translate(-50%,-50%) scale(0.85); }
+  .card:hover .play-badge{ opacity:1; transform:translate(-50%,-50%) scale(1); }
+  .play-badge{ transition:opacity .2s ease, transform .2s ease; }
+
+  .card-remove{ transition:opacity .15s ease, background .15s ease, transform .15s ease; }
+  .card-remove:hover{ transform:scale(1.1); }
+
+  .modal-overlay.open{ animation:overlayIn .2s ease both; }
+  .modal-overlay.open .modal{ animation:modalIn .3s cubic-bezier(.22,.61,.36,1) both; }
+
+  h1{ animation-delay:.05s; }
+  .dropzone{ animation-delay:.12s; }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="anim-in">
+    <div class="brand">
+      <div class="brand-mark"></div>
+      <div>
+        <div class="brand-name">JR X HAMSTER</div>
+        <div class="brand-sub">Video Intake</div>
+      </div>
+    </div>
+    <div class="tally">
+      <span class="tally-dot live"></span>
+      <span id="statusText">Ready to record</span>
+    </div>
+  </header>
+
+  <p class="hero-label anim-in">// Upload</p>
+  <h1 class="anim-in">Drop your footage in the gate. It stays on this reel until you clear it.</h1>
+
+  <div class="dropzone anim-in" id="dropzone" tabindex="0" role="button" aria-label="Upload videos">
+    <div class="corner tl"></div>
+    <div class="corner tr"></div>
+    <div class="corner bl"></div>
+    <div class="corner br"></div>
+
+    <div class="dz-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#E4483A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+    </div>
+    <p class="dz-title">Drag video files here</p>
+    <p class="dz-sub">or <span class="browse">browse your device</span> — MP4, MOV, WebM, AVI supported</p>
+
+    <div class="queue" id="queue"></div>
+  </div>
+  <input type="file" id="fileInput" accept="video/*" multiple>
+
+  <div class="lib-header">
+    <div class="lib-title">Library</div>
+    <div class="lib-count" id="libCount">00 clips</div>
+  </div>
+
+  <div id="libraryArea">
+    <div class="empty" id="emptyState">No clips yet. Whatever you drop above lands here.</div>
+    <div class="grid" id="grid" style="display:none;"></div>
+  </div>
+
+  <footer class="anim-in" style="animation-delay:.2s;">ALL FOOTAGE STAYS IN THIS BROWSER TAB — NOTHING IS UPLOADED TO A SERVER</footer>
+</div>
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <video id="modalVideo" controls></video>
+    <div class="modal-info">
+      <span class="modal-name" id="modalName"></span>
+      <button class="modal-close" id="modalClose">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const dropzone = document.getElementById('dropzone');
+  const fileInput = document.getElementById('fileInput');
+  const queue = document.getElementById('queue');
+  const grid = document.getElementById('grid');
+  const emptyState = document.getElementById('emptyState');
+  const libCount = document.getElementById('libCount');
+  const statusText = document.getElementById('statusText');
+  const modalOverlay = document.getElementById('modalOverlay');
+  const modalVideo = document.getElementById('modalVideo');
+  const modalName = document.getElementById('modalName');
+  const modalClose = document.getElementById('modalClose');
+
+  let clips = [];
+
+  function fmtDuration(sec){
+    if(!isFinite(sec)) return '00:00';
+    const m = Math.floor(sec/60).toString().padStart(2,'0');
+    const s = Math.floor(sec%60).toString().padStart(2,'0');
+    return m+':'+s;
+  }
+  function fmtSize(bytes){
+    if(bytes > 1e9) return (bytes/1e9).toFixed(1)+' GB';
+    if(bytes > 1e6) return (bytes/1e6).toFixed(1)+' MB';
+    return (bytes/1e3).toFixed(0)+' KB';
+  }
+
+  function updateCount(){
+    libCount.textContent = String(clips.length).padStart(2,'0') + (clips.length===1 ? ' clip' : ' clips');
+    if(clips.length === 0){
+      emptyState.style.display = 'block';
+      grid.style.display = 'none';
+    } else {
+      emptyState.style.display = 'none';
+      grid.style.display = 'grid';
+    }
+  }
+
+  function renderGrid(){
+    grid.innerHTML = '';
+    clips.forEach((clip, idx)=>{
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.style.animationDelay = (idx * 0.05) + 's';
+      card.innerHTML = `
+        <div class="card-thumb" style="background-image:url('${clip.thumb || ''}')">
+          <div class="duration-badge">${fmtDuration(clip.duration)}</div>
+          <div class="play-badge">
+            <svg viewBox="0 0 24 24" fill="#F2F3F4"><polygon points="6 4 20 12 6 20"/></svg>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="card-name">${clip.name}</div>
+          <div class="card-meta"><span>${fmtSize(clip.size)}</span><span>${clip.addedAt}</span></div>
+        </div>
+        <button class="card-remove" aria-label="Remove ${clip.name}" data-id="${clip.id}">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      `;
+      card.addEventListener('click', (e)=>{
+        if(e.target.closest('.card-remove')) return;
+        openModal(clip);
+      });
+      grid.appendChild(card);
+    });
+
+    grid.querySelectorAll('.card-remove').forEach(btn=>{
+      btn.addEventListener('click', (e)=>{
+        e.stopPropagation();
+        const id = btn.getAttribute('data-id');
+        removeClip(id);
+      });
+    });
+  }
+
+  function removeClip(id){
+    const idx = clips.findIndex(c=>c.id === id);
+    if(idx > -1){
+      URL.revokeObjectURL(clips[idx].url);
+      clips.splice(idx,1);
+      renderGrid();
+      updateCount();
+    }
+  }
+
+  function openModal(clip){
+    modalVideo.src = clip.url;
+    modalName.textContent = clip.name;
+    modalOverlay.classList.add('open');
+    modalVideo.play().catch(()=>{});
+  }
+  function closeModal(){
+    modalVideo.pause();
+    modalVideo.removeAttribute('src');
+    modalVideo.load();
+    modalOverlay.classList.remove('open');
+  }
+  modalClose.addEventListener('click', closeModal);
+  modalOverlay.addEventListener('click', (e)=>{ if(e.target === modalOverlay) closeModal(); });
+
+  function generateThumbnail(file, url){
+    return new Promise((resolve)=>{
+      const video = document.createElement('video');
+      video.src = url;
+      video.muted = true;
+      video.playsInline = true;
+      video.currentTime = 0;
+
+      video.addEventListener('loadeddata', ()=>{
+        try{ video.currentTime = Math.min(1, (video.duration||1)/4); }
+        catch(e){ resolve({thumb:null, duration:video.duration||0}); }
+      });
+      video.addEventListener('seeked', ()=>{
+        const canvas = document.createElement('canvas');
+        canvas.width = 320;
+        canvas.height = Math.round(320 * (video.videoHeight/video.videoWidth || 0.5625));
+        const ctx = canvas.getContext('2d');
+        try{
+          ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+          resolve({thumb: canvas.toDataURL('image/jpeg', 0.7), duration: video.duration});
+        }catch(e){
+          resolve({thumb:null, duration:video.duration||0});
+        }
+      });
+      video.addEventListener('error', ()=>{
+        resolve({thumb:null, duration:0});
+      });
+    });
+  }
+
+  function simulateUpload(file){
+    return new Promise((resolve)=>{
+      const row = document.createElement('div');
+      row.className = 'queue-item';
+      row.innerHTML = `
+        <span class="queue-name">${file.name}</span>
+        <div class="queue-bar-track"><div class="queue-bar-fill"></div></div>
+        <span class="queue-pct">0%</span>
+      `;
+      queue.appendChild(row);
+      const fill = row.querySelector('.queue-bar-fill');
+      const pct = row.querySelector('.queue-pct');
+
+      let progress = 0;
+      const speed = 8 + Math.random()*10;
+      const timer = setInterval(()=>{
+        progress = Math.min(100, progress + speed);
+        fill.style.width = progress + '%';
+        pct.textContent = Math.round(progress) + '%';
+        if(progress >= 100){
+          clearInterval(timer);
+          setTimeout(()=>{
+            row.remove();
+            resolve();
+          }, 220);
+        }
+      }, 90);
+    });
+  }
+
+  async function handleFiles(fileList){
+    const files = Array.from(fileList).filter(f => f.type.startsWith('video/'));
+    if(files.length === 0) return;
+
+    statusText.textContent = 'Ingesting…';
+
+    for(const file of files){
+      const url = URL.createObjectURL(file);
+      await simulateUpload(file);
+      const meta = await generateThumbnail(file, url);
+      clips.unshift({
+        id: 'clip_' + Date.now() + '_' + Math.random().toString(36).slice(2,7),
+        name: file.name,
+        size: file.size,
+        url: url,
+        thumb: meta.thumb,
+        duration: meta.duration,
+        addedAt: new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})
+      });
+      renderGrid();
+      updateCount();
+    }
+    statusText.textContent = 'Ready to record';
+  }
+
+  dropzone.addEventListener('click', ()=> fileInput.click());
+  dropzone.addEventListener('keydown', (e)=>{
+    if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); fileInput.click(); }
+  });
+  fileInput.addEventListener('change', (e)=>{
+    handleFiles(e.target.files);
+    fileInput.value = '';
+  });
+
+  ['dragenter','dragover'].forEach(evt=>{
+    dropzone.addEventListener(evt, (e)=>{
+      e.preventDefault();
+      dropzone.classList.add('drag');
+    });
+  });
+  ['dragleave','drop'].forEach(evt=>{
+    dropzone.addEventListener(evt, (e)=>{
+      e.preventDefault();
+      if(evt === 'dragleave' && e.target !== dropzone) return;
+      dropzone.classList.remove('drag');
+    });
+  });
+  dropzone.addEventListener('drop', (e)=>{
+    if(e.dataTransfer && e.dataTransfer.files){
+      handleFiles(e.dataTransfer.files);
+    }
+  });
+
+  document.addEventListener('keydown', (e)=>{
+    if(e.key === 'Escape' && modalOverlay.classList.contains('open')) closeModal();
+  });
+
+  updateCount();
+})();
+</script>
+
+</body>
+</html>
